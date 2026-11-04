@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+    background: linear-gradient(135deg, #171738, #4535a8, #1679a5);
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: white;
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.3);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.avatar {
+    width: 65px;
+    height: 65px;
+    margin: auto auto 12px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    background: #eeeaff;
+}
+
+.header h2 {
+    color: #382b91;
+    font-size: 27px;
+}
+
+.header p {
+    color: #777;
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    background: #fafaff;
+    transition: 0.3s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #5946cf;
+    box-shadow: 0 0 0 3px #5946cf20;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 85px;
+}
+
+.gender {
+    display: flex;
+    gap: 22px;
+    padding: 10px 0;
+}
+
+.gender label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 400;
+    margin: 0;
+}
+
+.gender input {
+    width: auto;
+}
+
+.password-box {
+    position: relative;
+}
+
+.password-box input {
+    padding-right: 65px;
+}
+
+.toggle {
+    position: absolute;
+    right: 10px;
+    top: 12px;
+    border: none;
+    background: none;
+    color: #5946cf;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.error {
+    color: #e53935;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+button.submit, button.reset {
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.submit {
+    flex: 2;
+    background: linear-gradient(90deg, #5946cf, #247acb);
+    color: white;
+}
+
+.reset {
+    flex: 1;
+    background: #eeeaff;
+    color: #4939a5;
+}
+
+.submit:hover, .reset:hover {
+    opacity: 0.85;
+}
+
+.footer {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    margin-top: 22px;
+}
+
+@media(max-width: 550px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full {
+        grid-column: auto;
+    }
+
+    .container {
+        padding: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="avatar">🎓</div>
+        <h2>Student Registration</h2>
+        <p>Join us and create your student profile</p>
+    </div>
+
+    <form id="studentForm" onsubmit="return validateForm()">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Enrollment Number *</label>
+                <input type="text" id="enrollment"
+                placeholder="Enter enrollment number">
+                <div class="error" id="enrollmentError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="name"
+                placeholder="Enter your name">
+                <div class="error" id="nameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Email ID *</label>
+                <input type="email" id="email"
+                placeholder="example@gmail.com">
+                <div class="error" id="emailError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" id="phone"
+                placeholder="10 digit mobile number"
+                maxlength="10">
+                <div class="error" id="phoneError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Password *</label>
+                <div class="password-box">
+                    <input type="password" id="password"
+                    placeholder="Create password">
+                    <button type="button" class="toggle"
+                    onclick="togglePassword('password', this)">Show</button>
+                </div>
+                <div class="error" id="passwordError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password *</label>
+                <div class="password-box">
+                    <input type="password" id="confirm"
+                    placeholder="Confirm password">
+                    <button type="button" class="toggle"
+                    onclick="togglePassword('confirm', this)">Show</button>
+                </div>
+                <div class="error" id="confirmError"></div>
+            </div>
+
+            <div class="form-group full">
+                <label>Address *</label>
+                <textarea id="address"
+                placeholder="Enter your complete address"></textarea>
+                <div class="error" id="addressError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Gender *</label>
+                <div class="gender">
+                    <label><input type="radio" name="gender" value="Male"> Male</label>
+                    <label><input type="radio" name="gender" value="Female"> Female</label>
+                    <label><input type="radio" name="gender" value="Other"> Other</label>
+                </div>
+                <div class="error" id="genderError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Select Branch *</label>
+                <select id="branch">
+                    <option value="">-- Select Branch --</option>
+                    <option value="Computer Engineering">Computer Engineering</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                    <option value="Civil Engineering">Civil Engineering</option>
+                    <option value="Electrical Engineering">Electrical Engineering</option>
+                    <option value="Electronics Engineering">Electronics Engineering</option>
+                </select>
+                <div class="error" id="branchError"></div>
+            </div>
+
+        </div>
+
+        <div class="buttons">
+            <button type="submit" class="submit">
+                Register Now →
+            </button>
+            <button type="reset" class="reset">
+                Reset
+            </button>
+        </div>
+
+    </form>
+
+    <div class="footer">
+        © 2026 Student Portal | Designed with ❤️
+    </div>
+
+</div>
+
+<script>
+
+// Show / Hide Password
+function togglePassword(id, button) {
+    let field = document.getElementById(id);
+
+    if (field.type === "password") {
+        field.type = "text";
+        button.innerText = "Hide";
+    } else {
+        field.type = "password";
+        button.innerText = "Show";
+    }
+}
+
+// Form Validation
+function validateForm() {
+
+    let valid = true;
+
+    document.querySelectorAll(".error").forEach(e => {
+        e.innerText = "";
+    });
+
+    let enrollment = document.getElementById("enrollment").value.trim();
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+    let password = document.getElementById("password").value;
+    let confirm = document.getElementById("confirm").value;
+    let address = document.getElementById("address").value.trim();
+    let branch = document.getElementById("branch").value;
+    let gender = document.querySelector('input[name="gender"]:checked');
+
+    function error(id, message) {
+        document.getElementById(id).innerText = message;
+        valid = false;
+    }
+
+    if (!/^[A-Za-z0-9-]{4,20}$/.test(enrollment))
+        error("enrollmentError", "Enter valid enrollment number.");
+
+    if (!/^[A-Za-z ]{3,40}$/.test(name))
+        error("nameError", "Enter a valid name (minimum 3 letters).");
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+        error("emailError", "Enter a valid email address.");
+
+    if (!/^[6-9]\d{9}$/.test(phone))
+        error("phoneError", "Enter a valid 10-digit Indian mobile number.");
+
+    if (!/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$!%*?&]).{8,}$/.test(password))
+        error("passwordError", "Use 8+ characters, uppercase, lowercase, number and special character.");
+
+    if (password !== confirm || confirm === "")
+        error("confirmError", "Passwords do not match.");
+
+    if (address.length < 10)
+        error("addressError", "Address must contain at least 10 characters.");
+
+    if (!gender)
+        error("genderError", "Please select your gender.");
+
+    if (branch === "")
+        error("branchError", "Please select your branch.");
+
+    // Successful Registration
+    if (valid) {
+
+        alert("🎉 Account Registered Successfully!");
+
+        document.getElementById("studentForm").reset();
+
+        document.querySelectorAll(".toggle").forEach(btn => {
+            btn.innerText = "Show";
+        });
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    return false;
+}
+
+// Reset password visibility and errors
+document.getElementById("studentForm").addEventListener("reset", function() {
+
+    document.querySelectorAll(".error").forEach(e => {
+        e.innerText = "";
+    });
+
+    document.querySelectorAll(".toggle").forEach(btn => {
+        btn.innerText = "Show";
+    });
+
+});
+
+</script>
+
+</body>
+</html>

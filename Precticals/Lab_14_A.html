@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Quest</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{min-height:100vh;display:grid;place-items:center;padding:20px;background:#e9eee5;color:#20352c}
+.card{width:100%;max-width:650px;background:#fffdf7;border-radius:25px;padding:30px;box-shadow:0 15px 45px #20352c18}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.logo{font-size:25px;font-weight:800;color:#176b4b}
+.logo span{color:#e99a3b}
+.score{background:#edf4e9;padding:11px 16px;border-radius:12px;font-weight:bold;color:#176b4b}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:#718078;margin-bottom:10px}
+.track{height:8px;background:#e6ece3;border-radius:10px;overflow:hidden;margin-bottom:25px}
+.bar{height:100%;width:0;background:#2d9467;transition:.4s}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.tag{font-size:12px;font-weight:bold;letter-spacing:1px;color:#25845d}
+.timer{background:#fff1dc;color:#b76b18;padding:9px 13px;border-radius:10px;font-weight:bold}
+h2{font-size:23px;line-height:1.4;margin-bottom:22px}
+.options{display:grid;gap:12px}
+.option{padding:15px;text-align:left;background:#f3f5ef;border:1px solid #e0e7dd;border-radius:12px;color:#30463a;font-size:15px;cursor:pointer;transition:.2s}
+.option:hover:not(:disabled){border-color:#25845d;background:#eaf4ed;transform:translateX(4px)}
+.option.correct{background:#dff4e6;border-color:#25965c;color:#176b4b}
+.option.wrong{background:#ffe7e3;border-color:#e16b5d;color:#a83c32}
+.option:disabled{cursor:default}
+.feedback{display:none;margin-top:17px;padding:13px;border-radius:10px;font-size:14px}
+.feedback.show{display:block}
+.feedback.good{background:#e0f4e7;color:#176b4b}
+.feedback.bad{background:#fff0e9;color:#a64b37}
+.next,.restart{width:100%;padding:15px;margin-top:22px;border:0;border-radius:12px;background:#176b4b;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+.next:hover,.restart:hover{background:#10543a}
+.result{text-align:center;display:none}
+.trophy{font-size:65px;margin:10px}
+.result h2{color:#176b4b;margin:10px}
+.result p{color:#718078;margin:10px}
+.circle{width:145px;height:145px;border:8px solid #e99a3b;border-radius:50%;margin:25px auto;display:grid;place-content:center}
+.circle strong{font-size:36px;color:#176b4b}
+.circle span{font-size:12px;color:#718078}
+.stats{display:flex;gap:10px;margin-top:20px}
+.stats div{flex:1;background:#edf4e9;padding:15px 5px;border-radius:12px}
+.stats strong{display:block;font-size:24px;color:#176b4b}
+.stats small{color:#718078}
+footer{text-align:center;color:#9aa69d;font-size:12px;margin-top:25px}
+@media(max-width:480px){.card{padding:20px}.logo{font-size:20px}h2{font-size:19px}.score{padding:9px;font-size:13px}}
+</style>
+</head>
+
+<body>
+<div class="card">
+<header>
+  <div class="logo">QUIZ<span>QUEST.</span></div>
+  <div class="score">★ Score: <span id="score">0</span></div>
+</header>
+
+<main id="quiz">
+  <div class="meta">
+    <span id="count">QUESTION 01 / 10</span>
+    <span id="percent">0% completed</span>
+  </div>
+  <div class="track"><div class="bar" id="bar"></div></div>
+
+  <div class="top">
+    <span class="tag">KNOWLEDGE CHALLENGE</span>
+    <span class="timer">⏱ <span id="time">15</span>s</span>
+  </div>
+
+  <h2 id="question"></h2>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next" id="next" hidden onclick="nextQuestion()">Next Question →</button>
+</main>
+
+<section class="result" id="result">
+  <div class="trophy" id="trophy">🏆</div>
+  <h2>Quiz Completed!</h2>
+  <p id="message"></p>
+  <div class="circle">
+    <strong id="percentScore">0%</strong>
+    <span>YOUR SCORE</span>
+  </div>
+  <div class="stats">
+    <div><strong id="correct">0</strong><small>Correct</small></div>
+    <div><strong id="wrong">0</strong><small>Incorrect</small></div>
+    <div><strong id="total">10</strong><small>Total</small></div>
+  </div>
+  <button class="restart" onclick="restart()">↻ Play Again</button>
+</section>
+
+<footer>© 2026 Quiz Quest • Learn Something New</footer>
+</div>
+
+<script>
+const questions=[
+ ["Which language creates the structure of a web page?",["CSS","HTML","JavaScript","Python"],1],
+ ["Which language styles web pages?",["HTML","Java","CSS","C++"],2],
+ ["Who developed Java?",["Microsoft","Sun Microsystems","Google","Apple"],1],
+ ["What does CPU stand for?",["Central Processing Unit","Computer Personal Unit","Central Program Utility","Control Processing User"],0],
+ ["Which symbol starts a single-line JavaScript comment?",["<!-- -->","//","##","**"],1],
+ ["Which language is used to retrieve database records?",["HTML","CSS","SQL","XML"],2],
+ ["Which data structure follows FIFO?",["Stack","Queue","Tree","Graph"],1],
+ ["Which HTML tag creates a hyperlink?",["<link>","<href>","<a>","<url>"],2],
+ ["Which is a JavaScript data type?",["Boolean","Browser","Website","Keyboard"],0],
+ ["Which CSS property changes text color?",["background","font-size","color","border"],2]
+];
+
+let current=0,score=0,wrong=0,time=15,clock,answered=false;
+const $=id=>document.getElementById(id);
+
+function loadQuestion(){
+ clearInterval(clock);
+ answered=false;time=15;
+ const [q,options]=questions[current];
+ $("question").textContent=q;
+ $("count").textContent=`QUESTION ${String(current+1).padStart(2,"0")} / ${questions.length}`;
+ $("percent").textContent=`${Math.round(current/questions.length*100)}% completed`;
+ $("bar").style.width=`${current/questions.length*100}%`;
+ $("time").textContent=time;
+ $("feedback").className="feedback";
+ $("next").hidden=true;
+
+ $("options").innerHTML="";
+ options.forEach((option,i)=>{
+   const btn=document.createElement("button");
+   btn.className="option";
+   btn.textContent=String.fromCharCode(65+i)+". "+option;
+   btn.onclick=()=>checkAnswer(i);
+   $("options").appendChild(btn);
+ });
+ clock=setInterval(()=>{
+   $("time").textContent=--time;
+   if(time<=0) checkAnswer(-1);
+ },1000);
+}
+
+function checkAnswer(selected){
+ if(answered)return;
+ answered=true;clearInterval(clock);
+ const answer=questions[current][2];
+ const buttons=$("options").children;
+
+ [...buttons].forEach((btn,i)=>{
+   btn.disabled=true;
+   if(i===answer)btn.classList.add("correct");
+   if(i===selected&&selected!==answer)btn.classList.add("wrong");
+ });
+
+ const feedback=$("feedback");
+ if(selected===answer){
+   score++;
+   feedback.textContent="✓ Correct answer! Excellent work.";
+   feedback.className="feedback show good";
+ }else{
+   wrong++;
+   feedback.textContent=selected===-1
+    ?`⏰ Time's up! Correct answer: ${questions[current][1][answer]}`
+    :`✗ Incorrect! Correct answer: ${questions[current][1][answer]}`;
+   feedback.className="feedback show bad";
+ }
+ $("score").textContent=score;
+ $("next").hidden=false;
+ $("next").textContent=current===questions.length-1?"See Final Result 🏆":"Next Question →";
+}
+
+function nextQuestion(){
+ if(!answered)return;
+ if(++current<questions.length)loadQuestion();
+ else showResult();
+}
+
+function showResult(){
+ clearInterval(clock);
+ $("quiz").style.display="none";
+ $("result").style.display="block";
+ const percent=Math.round(score/questions.length*100);
+ $("percentScore").textContent=percent+"%";
+ $("correct").textContent=score;
+ $("wrong").textContent=wrong;
+ $("total").textContent=questions.length;
+ $("trophy").textContent=percent>=80?"🏆":percent>=50?"🌟":"💪";
+ $("message").textContent=percent>=80?"Outstanding! You are a Quiz Champion!":percent>=50?"Good job! Keep learning and improving!":"Keep practicing. You can do better next time!";
+ $("bar").style.width="100%";
+}
+
+function restart(){
+ current=score=wrong=0;
+ $("score").textContent=0;
+ $("result").style.display="none";
+ $("quiz").style.display="block";
+ loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
