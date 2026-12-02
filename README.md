@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌐 Web Technology (`01CE1306`)
+# 🌐 Web Technology 
 
 ### Complete Coursework, Lab Practicals, Classroom Exercises & Final E-Commerce Project
 
